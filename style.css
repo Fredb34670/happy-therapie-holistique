@@ -135,7 +135,7 @@ body {
 
 .binder-tab.active {
   color: white;
-  background: #ea39c1;
+  background: #c4249f;
   z-index: 6;
   box-shadow: none;
 }
@@ -181,7 +181,7 @@ body {
 }
 
 h2 {
-  color: #ea39c1;
+  color: #a01f7f;
   margin-bottom: 1.5rem;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid var(--border-color);
@@ -232,7 +232,7 @@ u {
 
 /* Titres colorés (onglet Déroulement) — conserve la graisse d'origine */
 .titre-violet {
-  color: #ea39c1;
+  color: #a01f7f;
 }
 
 /* Variante sans gras d'un titre coloré */
@@ -242,7 +242,7 @@ u {
 
 /* Mise en couleur des expressions clés (onglet Accueil) */
 .accent-violet {
-  color: #ea39c1;
+  color: #a01f7f;
   font-weight: 600;
 }
 
@@ -298,7 +298,7 @@ u {
   font-size: 1.5rem;
   font-weight: 400;
   line-height: 1.3;
-  color: #ea39c1;
+  color: #a01f7f;
   font-style: italic;
   border-bottom: 2px solid var(--border-color);
   padding-bottom: 0.5rem;
@@ -308,7 +308,7 @@ u {
 
 /* Texte d'invitation dans l'onglet Mon approche */
 .approche-invitation {
-  color: #ea39c1;
+  color: #a01f7f;
   font-weight: 700;
 }
 
@@ -329,7 +329,7 @@ u {
 .accueil-text p {
   margin-bottom: 1.2rem;
   font-size: 1.05rem;
-  color: #ea39c1;
+  color: #a01f7f;
   line-height: 1.7;
 }
 
@@ -349,7 +349,7 @@ u {
   margin-top: 1.5rem;
   padding: 0.9rem 2.5rem;
   background: var(--primary-color);
-  color: #ea39c1;
+  color: #a01f7f;
   text-decoration: none;
   border-radius: 8px;
   font-family: Georgia, serif;
@@ -389,13 +389,13 @@ u {
 
 /* Tarif étudiant */
 .tarif-eta {
-  color: #ea39c1;
+  color: #a01f7f;
   font-weight: 500;
 }
 
 /* Avertissement sous les tarifs */
 .tarif-avertissement {
-  color: #ea39c1;
+  color: #a01f7f;
   font-style: italic;
   margin-top: 1.5rem;
   font-size: 1.2rem;
@@ -404,7 +404,7 @@ u {
 /* Tarifs-grid strong */
 .tarifs-grid strong,
 .tarif-price {
-  color: #ea39c1;
+  color: #a01f7f;
   font-size: 1.1rem;
 }
 
@@ -413,7 +413,7 @@ u {
    ======================================== */
 
 .contact-phone {
-  color: #ea39c1;
+  color: #a01f7f;
   font-size: 1.2rem;
   font-weight: 600;
   text-decoration-thickness: 2px;
@@ -503,4 +503,12 @@ u {
   .accueil-text p {
     font-size: 1rem;
   }
+}
+
+/* Accessibilité : respecte la préférence de mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  .binder-panel { animation: none; }
+  .binder-tab,
+  .btn-cta { transition: none; }
+  .btn-cta:hover { transform: none; }
 }
