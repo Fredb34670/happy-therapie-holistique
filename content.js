@@ -185,8 +185,8 @@
         if (meta.title) document.title = meta.title;
         var desc = document.querySelector('meta[name="description"]');
         if (desc && meta.description) desc.setAttribute('content', meta.description);
-        var keywords = document.querySelector('meta[name="keywords"]');
-        if (keywords && meta.keywords) keywords.setAttribute('content', meta.keywords);
+        // script.js réapplique ensuite le titre et la description de l'onglet actif.
+        document.dispatchEvent(new CustomEvent('content:meta-updated'));
       })
       .catch(function () { /* on garde les métadonnées d'origine */ });
   }

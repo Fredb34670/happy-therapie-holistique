@@ -80,4 +80,3 @@ collections:
         fields:
           - { label: "Titre de l'onglet du navigateur", name: "title", widget: "string" }
           - { label: "Description pour Google", name: "description", widget: "text" }
-          - { label: "Mots-clés", name: "keywords", widget: "string" }
