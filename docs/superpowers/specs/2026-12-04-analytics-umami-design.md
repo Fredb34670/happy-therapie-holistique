@@ -52,8 +52,9 @@ quelles sections intéressent les visiteurs, s'ils atteignent les informations d
 ## Décisions
 
 - **Outil** : Umami Cloud, plan Hobby, région UE. (décidé avec le client)
-- **Pages vues manuelles** : script chargé avec `data-auto-track="false"`, chaque vue
-  émise par le code exactement une fois :
+- **Pages vues manuelles** : script chargé avec `data-auto-pageview="false"` (le tracker
+  reste initialisé ; seules les pages vues automatiques sont coupées), chaque vue émise
+  par le code exactement une fois :
   - SPA (`index.html`, `membres/`) : dans `script.js`, à chaque activation d'onglet
     (y compris initiale), émettre une page vue avec l'URL virtuelle `/<slug>` ;
   - pages statiques (`conditions-generales.html`, `copyright.html`) : une page vue au
