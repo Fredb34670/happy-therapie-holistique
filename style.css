@@ -586,3 +586,9 @@ u {
     gap: 0.5rem;
   }
 }
+
+/* Masquer le badge "Powered by Netlify" injecté par Netlify */
+.netlify-badge, a[href*="netlify.com"] {
+  display: none !important;
+}
+
