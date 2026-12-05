@@ -25,7 +25,6 @@
   <!-- Éditeur visuel maison : enregistre le HTML exact du site -->
   <script src="html-widget.js"></script>
   <script>
-    // v3-height-fix
     // Ajoute une entrée « Statistiques » au menu de gauche (après connexion) et affiche
     // le dashboard Umami (lecture seule) dans la zone de contenu, à droite du menu.
     (function () {
@@ -58,14 +57,18 @@
         el.id = 'stats-content-panel';
         el.setAttribute('aria-label', 'Statistiques du site');
         el.style.cssText = 'display:none; position:fixed; z-index:2147483645; background:#0b0b0f; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,0.06);';
-        el.innerHTML = '<iframe src="' + SHARE_URL + '" title="Statistiques Umami" loading="lazy" style="width:100%;height:100%;border:0;display:block;"></iframe>';
+        
+        // Bouton discret "Plein écran / Nouvel onglet" en haut à droite en cas de blocage d'iframe par un adblocker
+        var topBar = '<div style="position:absolute; top:12px; right:20px; z-index:10; display:flex; gap:10px;">' +
+          '<a href="' + SHARE_URL + '" target="_blank" rel="noopener noreferrer" style="background:#22222a; color:#eee; text-decoration:none; padding:5px 12px; border-radius:4px; font-size:12px; border:1px solid #444; display:flex; align-items:center; gap:5px;">Ouvrir en plein écran ↗</a>' +
+          '</div>';
+
+        el.innerHTML = topBar + '<iframe src="' + SHARE_URL + '" title="Statistiques Umami" style="width:100%;height:100%;border:0;display:block;"></iframe>';
         document.body.appendChild(el);
         panel = el;
         return el;
       }
 
-      // Positionne le panneau ET fixe une hauteur en pixels concrets
-      // (évite l'effondrement des iframe à 150px, car height:100% ne se résout pas).
       function positionPanel() {
         if (!panel) return;
         var aside = document.querySelector('aside[class*=SidebarContainer]') || document.querySelector('aside');
@@ -77,7 +80,6 @@
         panel.style.left = left + 'px';
         panel.style.right = '0px';
         panel.style.bottom = '0px';
-        // Hauteur largeur concrètes (sécurité anti-effondrement)
         panel.style.width = (window.innerWidth - left) + 'px';
         panel.style.height = (window.innerHeight - top) + 'px';
       }
@@ -125,7 +127,6 @@
         getOrCreatePanel();
         positionPanel();
         panel.style.display = 'block';
-        // Recalcule après le rendu (le layout peut se stabiliser juste après)
         setTimeout(positionPanel, 60);
         setTimeout(positionPanel, 300);
         setActiveItem(true);
