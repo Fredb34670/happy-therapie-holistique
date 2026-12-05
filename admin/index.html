@@ -20,33 +20,19 @@
   </style>
 </head>
 <body>
-  <!-- Bouton « Statistiques » : masqué par défaut, affiché uniquement après
-       connexion à l'admin (Netlify Identity). Ouvre le dashboard Umami en vue intégrée. -->
-  <button id="admin-stats-btn" type="button"
-     aria-label="Afficher les statistiques du site"
-     style="display: none; position: fixed; top: 72px; right: 16px; z-index: 2147483647;
-            padding: 0.5rem 0.9rem; background: #ea39c1; color: #fff;
-            border: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; line-height: 1;
-            cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
-    📊 Statistiques
-  </button>
-
-  <!-- Vue intégrée des statistiques : superposée à la console, en lecture seule.
-       Seule atteignable après connexion (le bouton qui l'ouvre est masqué sinon). -->
-  <div id="stats-overlay" role="dialog" aria-label="Statistiques du site"
-     style="display: none; position: fixed; inset: 0; z-index: 2147483646; background: #0b0b0f;">
-    <div style="position: absolute; top: 0; left: 0; right: 0; height: 48px; z-index: 2;
-                display: flex; align-items: center; justify-content: space-between;
-                padding: 0 14px; background: #141419; border-bottom: 1px solid #2a2a33;">
-      <span style="color: #fff; font-weight: 600; font-size: 0.95rem;">📊 Statistiques du site (lecture seule)</span>
-      <button id="stats-close" type="button"
-        style="border: 1px solid #3a3a44; background: #26262e; color: #fff; border-radius: 6px;
-               padding: 0.35rem 0.75rem; font-size: 0.85rem; cursor: pointer;">
-        ✕ Fermer
-      </button>
-    </div>
+  <!-- Vue intégrée des statistiques : iframe remplissant la zone de contenu,
+       affichée depuis l'entrée « Statistiques » du menu de gauche.
+       Seule atteignable après connexion (l'entrée du menu n'existe que connectée). -->
+  <div id="stats-panel" style="display: none; position: fixed; z-index: 2147483645; background: #fff; overflow: hidden;">
     <iframe id="stats-frame" title="Statistiques Umami" loading="lazy"
-      style="position: absolute; top: 48px; left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - 48px); border: 0;"></iframe>
+      style="width: 100%; height: 100%; border: 0; display: block;"></iframe>
+    <button id="stats-close" type="button"
+      style="position: absolute; top: 10px; right: 10px; z-index: 2;
+             border: 1px solid rgba(0,0,0,0.15); background: rgba(255,255,255,0.92);
+             color: #111; border-radius: 999px; padding: 0.35rem 0.8rem;
+             font-size: 0.8rem; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.2);">
+      ✕ Retour au CMS
+    </button>
   </div>
 
   <!-- Interface Decap CMS -->
@@ -54,44 +40,144 @@
   <!-- Éditeur visuel maison : enregistre le HTML exact du site -->
   <script src="html-widget.js"></script>
   <script>
-    // Bouton « Statistiques » + vue iframe : visibles uniquement après connexion.
+    // Ajoute une entrée « Statistiques » au menu de gauche de la console (après connexion)
+    // et affiche le dashboard Umami en pleine zone de contenu (lecture seule).
     (function () {
-      var btn = document.getElementById('admin-stats-btn');
-      var overlay = document.getElementById('stats-overlay');
+      var SHARE_URL = 'https://cloud.umami.is/share/wf4VztaruqVsIaee';
+      var ITEM_TESTID = 'stats-umami';
+      var injected = null;          // le <a> injecté
+      var panel = document.getElementById('stats-panel');
       var frame = document.getElementById('stats-frame');
       var closeBtn = document.getElementById('stats-close');
-      if (!btn || !overlay) return;
+      if (!panel || !frame) return;
 
-      var SHARE_URL = 'https://cloud.umami.is/share/wf4VztaruqVsIaee';
+      function isLoggedIn() {
+        try { return !!(typeof netlifyIdentity !== 'undefined' && netlifyIdentity.currentUser()); }
+        catch (e) { return false; }
+      }
 
-      // Ouvre le dashboard en plein écran dans la console (chargement paresseux).
-      var openStats = function () {
-        if (frame && !frame.src) frame.src = SHARE_URL;
-        overlay.style.display = 'block';
-        btn.style.display = 'none';
+      function sidebarUL() {
+        var ul = document.querySelector('ul[class*=SidebarNavList]');
+        if (!ul) {
+          var aside = document.querySelector('aside[class*=SidebarContainer]') || document.querySelector('aside');
+          if (aside) ul = aside.querySelector('ul');
+        }
+        return ul;
+      }
+
+      function chartSVG() {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"></line><rect x="6" y="12" width="3" height="8" rx="0.5"></rect><rect x="10.5" y="8" width="3" height="12" rx="0.5"></rect><rect x="15" y="14" width="3" height="6" rx="0.5"></rect></svg>';
+      }
+
+      // Clone un élément existant du menu pour reprendre exactement le style Decap.
+      function inject() {
+        if (injected && injected.isConnected) return;
+        var ul = sidebarUL();
+        if (!ul) return;
+        var template = ul.querySelector('li');
+        if (!template) return;
+        var li = template.cloneNode(true);
+        var a = li.querySelector('a') || li;
+        // Libellé : on remplace le texte tout en conservant l'icône.
+        var textNode = Array.prototype.find.call(a.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+        if (textNode) { textNode.textContent = ' Statistiques'; } else { a.appendChild(document.createTextNode('Statistiques')); }
+        var icon = a.querySelector('span[class*=IconWrapper], span');
+        if (icon) { icon.innerHTML = chartSVG(); }
+        // Neutralise la navigation Decap de cet élément.
+        a.removeAttribute('href');
+        a.removeAttribute('aria-current');
+        a.setAttribute('data-testid', ITEM_TESTID);
+        a.setAttribute('tabindex', '0');
+        Array.prototype.slice.call(a.classList).forEach(function (c) { if (c.indexOf('sidebar') === 0) a.classList.remove(c); });
+        a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openStats(); });
+        a.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStats(); } });
+        ul.appendChild(li);
+        injected = a;
+      }
+
+      function removeInjected() {
+        if (injected && injected.isConnected) { var li = injected.closest('li'); if (li) li.remove(); injected = null; }
+      }
+
+      function positionPanel() {
+        var aside = document.querySelector('aside[class*=SidebarContainer]') || document.querySelector('aside');
+        var main = document.querySelector('main[class*=CollectionMain]');
+        var top = main ? main.getBoundingClientRect().top : 84;
+        var left = aside ? aside.getBoundingClientRect().right : 268;
+        panel.style.top = Math.round(top) + 'px';
+        panel.style.left = Math.round(left) + 'px';
+        panel.style.right = '0px';
+        panel.style.bottom = '0px';
+      }
+
+      function openStats() {
+        if (!isLoggedIn()) return;
+        if (!frame.src) frame.src = SHARE_URL; // chargement paresseux
+        positionPanel();
+        panel.style.display = 'block';
+        setItemActive(true);
         if (closeBtn) closeBtn.focus();
-      };
-      var closeStats = function () {
-        overlay.style.display = 'none';
-        try { netlifyIdentity.currentUser() ? (btn.style.display = 'block') : (btn.style.display = 'none'); }
-        catch (e) { btn.style.display = 'none'; }
-      };
+      }
 
-      if (btn) btn.addEventListener('click', openStats);
-      if (closeBtn) closeBtn.addEventListener('click', closeStats);
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && overlay.style.display === 'block') closeStats();
+      function closeStats() {
+        panel.style.display = 'none';
+        setItemActive(false);
+      }
+
+      function setItemActive(on) {
+        if (!injected) return;
+        var ul = injected.closest('ul');
+        if (on) {
+          if (ul) Array.prototype.forEach.call(ul.querySelectorAll('a'), function (a) { if (a !== injected && a.classList) a.classList.remove('sidebar-active'); });
+          injected.classList.add('sidebar-active');
+          injected.setAttribute('aria-current', 'page');
+        } else {
+          injected.classList.remove('sidebar-active');
+          injected.removeAttribute('aria-current');
+        }
+      }
+
+      // Ferme la vue dès qu'on revient vers une vraie collection (clic sur un autre item du menu).
+      document.addEventListener('click', function (e) {
+        if (panel.style.display !== 'block') return;
+        var a = e.target && e.target.closest ? e.target.closest('a[data-testid]') : null;
+        if (a && a.getAttribute('data-testid') !== ITEM_TESTID) closeStats();
+      }, true);
+
+      window.addEventListener('hashchange', function () {
+        if (panel.style.display === 'block') {
+          var h = window.location.hash || '';
+          if (h.indexOf('/collections/') === 0 && h.indexOf(ITEM_TESTID) === -1) closeStats();
+        }
       });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.style.display === 'block') closeStats(); });
+      window.addEventListener('resize', function () { if (panel.style.display === 'block') positionPanel(); });
+      if (closeBtn) closeBtn.addEventListener('click', closeStats);
 
-      // Le bouton n'est visible que lorsqu'un utilisateur est connecté.
-      var show = function () { if (overlay.style.display !== 'block') btn.style.display = 'block'; };
-      var hide = function () { btn.style.display = 'none'; };
-      try { netlifyIdentity.currentUser() ? show() : hide(); } catch (e) { hide(); }
+      // Repose l'entrée si Decap la remet à neuf (re-render React).
+      var mo = new MutationObserver(function () {
+        if (!isLoggedIn()) return;
+        if (!injected || !injected.isConnected) inject();
+      });
+      var observing = false;
+      function startObserve() {
+        if (observing) return;
+        var target = document.getElementById('nc-root') || document.body;
+        mo.observe(target, { childList: true, subtree: true });
+        observing = true;
+      }
+
+      function sync() {
+        if (isLoggedIn()) { inject(); startObserve(); }
+        else { removeInjected(); closeStats(); }
+      }
+
+      sync();
       try {
-        netlifyIdentity.on('init', function (user) { user ? show() : hide(); });
-        netlifyIdentity.on('login', function (user) { if (user) show(); });
-        netlifyIdentity.on('logout', function () { hide(); });
-      } catch (e) { /* Netlify Identity indisponible : le bouton reste masqué */ }
+        netlifyIdentity.on('init', function (u) { sync(); });
+        netlifyIdentity.on('login', function (u) { if (u) sync(); });
+        netlifyIdentity.on('logout', function () { sync(); });
+      } catch (e) { /* Netlify Identity indisponible : aucune entrée, rien de public */ }
     })();
   </script>
 </body>
