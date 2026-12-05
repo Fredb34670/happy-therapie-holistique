@@ -17,23 +17,6 @@
     .html-widget-editor u { text-decoration: underline; }
     .html-widget-editor .accent-violet { color: #ea39c1; font-weight: 600; }
     .html-widget-editor .tarifs-grid { display: block; }
-
-    /* Panneau de statistiques natif intégré au layout du CMS */
-    #stats-native-view {
-      display: none;
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      min-height: 500px;
-      background: #0b0b0f;
-      position: relative;
-    }
-    #stats-native-view iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
   </style>
 </head>
 <body>
@@ -42,13 +25,14 @@
   <!-- Éditeur visuel maison : enregistre le HTML exact du site -->
   <script src="html-widget.js"></script>
   <script>
+    // v3-height-fix
     // Ajoute une entrée « Statistiques » au menu de gauche (après connexion) et affiche
-    // le dashboard Umami (lecture seule) dans la zone de contenu principale.
+    // le dashboard Umami (lecture seule) dans la zone de contenu, à droite du menu.
     (function () {
       var SHARE_URL = 'https://cloud.umami.is/share/wf4VztaruqVsIaee';
       var ITEM_TESTID = 'stats-umami';
       var injected = null;
-      var statsView = null;
+      var panel = null;
 
       function isLoggedIn() {
         try { return !!(typeof netlifyIdentity !== 'undefined' && netlifyIdentity.currentUser()); }
@@ -68,21 +52,34 @@
         return '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"></line><rect x="6" y="12" width="3" height="8" rx="0.5"></rect><rect x="10.5" y="8" width="3" height="12" rx="0.5"></rect><rect x="15" y="14" width="3" height="6" rx="0.5"></rect></svg>';
       }
 
-      function getOrCreateStatsView() {
-        if (statsView && statsView.isConnected) return statsView;
-        var view = document.createElement('div');
-        view.id = 'stats-native-view';
-        view.innerHTML = '<iframe src="' + SHARE_URL + '" title="Statistiques Umami" loading="lazy"></iframe>';
-        
-        // On cherche le conteneur principal de Decap (la zone à droite du menu)
-        var mainContainer = document.querySelector('main[class*=CollectionMain]')?.parentElement || document.querySelector('#nc-root > div > div > div:nth-child(2)') || document.querySelector('#nc-root main')?.parentElement;
-        if (mainContainer) {
-          mainContainer.appendChild(view);
-        } else {
-          document.body.appendChild(view);
-        }
-        statsView = view;
-        return view;
+      function getOrCreatePanel() {
+        if (panel && panel.isConnected) return panel;
+        var el = document.createElement('div');
+        el.id = 'stats-content-panel';
+        el.setAttribute('aria-label', 'Statistiques du site');
+        el.style.cssText = 'display:none; position:fixed; z-index:2147483645; background:#0b0b0f; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,0.06);';
+        el.innerHTML = '<iframe src="' + SHARE_URL + '" title="Statistiques Umami" loading="lazy" style="width:100%;height:100%;border:0;display:block;"></iframe>';
+        document.body.appendChild(el);
+        panel = el;
+        return el;
+      }
+
+      // Positionne le panneau ET fixe une hauteur en pixels concrets
+      // (évite l'effondrement des iframe à 150px, car height:100% ne se résout pas).
+      function positionPanel() {
+        if (!panel) return;
+        var aside = document.querySelector('aside[class*=SidebarContainer]') || document.querySelector('aside');
+        var top = aside ? Math.round(aside.getBoundingClientRect().top) : 64;
+        var left = aside ? Math.round(aside.getBoundingClientRect().right) : 264;
+        if (top < 10) top = 64;
+        if (left < 10) left = 264;
+        panel.style.top = top + 'px';
+        panel.style.left = left + 'px';
+        panel.style.right = '0px';
+        panel.style.bottom = '0px';
+        // Hauteur largeur concrètes (sécurité anti-effondrement)
+        panel.style.width = (window.innerWidth - left) + 'px';
+        panel.style.height = (window.innerHeight - top) + 'px';
       }
 
       function inject() {
@@ -120,30 +117,22 @@
 
       function removeInjected() {
         if (injected && injected.isConnected) { var li = injected.closest('li'); if (li) li.remove(); injected = null; }
-        if (statsView) { statsView.remove(); statsView = null; }
+        if (panel) { panel.remove(); panel = null; }
       }
 
       function showStatsView() {
         if (!isLoggedIn()) return;
-        var view = getOrCreateStatsView();
-        var mainContainer = view.parentElement;
-        if (mainContainer) {
-          Array.prototype.forEach.call(mainContainer.children, function(child) {
-            if (child !== view) child.style.display = 'none';
-          });
-        }
-        view.style.display = 'block';
+        getOrCreatePanel();
+        positionPanel();
+        panel.style.display = 'block';
+        // Recalcule après le rendu (le layout peut se stabiliser juste après)
+        setTimeout(positionPanel, 60);
+        setTimeout(positionPanel, 300);
         setActiveItem(true);
       }
 
       function hideStatsView() {
-        if (statsView) statsView.style.display = 'none';
-        var mainContainer = statsView ? statsView.parentElement : null;
-        if (mainContainer) {
-          Array.prototype.forEach.call(mainContainer.children, function(child) {
-            child.style.display = '';
-          });
-        }
+        if (panel) panel.style.display = 'none';
         setActiveItem(false);
       }
 
@@ -177,22 +166,26 @@
       });
 
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') hideStatsView();
+        if (e.key === 'Escape' && panel && panel.style.display === 'block') hideStatsView();
+      });
+      window.addEventListener('resize', function () {
+        if (panel && panel.style.display === 'block') positionPanel();
       });
 
       var mo = new MutationObserver(function () {
         if (!isLoggedIn()) return;
         if (!injected || !injected.isConnected) inject();
       });
+      var observing = false;
+      function startObserve() {
+        if (observing) return;
+        mo.observe(document.getElementById('nc-root') || document.body, { childList: true, subtree: true });
+        observing = true;
+      }
 
       function sync() {
-        if (isLoggedIn()) {
-          inject();
-          mo.observe(document.getElementById('nc-root') || document.body, { childList: true, subtree: true });
-        } else {
-          removeInjected();
-          hideStatsView();
-        }
+        if (isLoggedIn()) { inject(); startObserve(); }
+        else { removeInjected(); hideStatsView(); }
       }
 
       sync();
