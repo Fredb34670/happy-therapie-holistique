@@ -136,6 +136,8 @@
           } else {
             a.classList.remove('sidebar-active');
             a.removeAttribute('aria-current');
+            if (on) a.style.color = '#888';
+            else a.style.color = '';
           }
         });
       }
