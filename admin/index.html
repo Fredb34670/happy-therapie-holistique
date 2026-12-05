@@ -21,33 +21,72 @@
 </head>
 <body>
   <!-- Bouton « Statistiques » : masqué par défaut, affiché uniquement après
-       connexion à l'admin (Netlify Identity). Voir le script en bas du body. -->
-  <a id="admin-stats-link" href="https://cloud.umami.is/" target="_blank" rel="noopener noreferrer"
-     aria-label="Ouvrir les statistiques Umami"
+       connexion à l'admin (Netlify Identity). Ouvre le dashboard Umami en vue intégrée. -->
+  <button id="admin-stats-btn" type="button"
+     aria-label="Afficher les statistiques du site"
      style="display: none; position: fixed; top: 72px; right: 16px; z-index: 2147483647;
-            padding: 0.5rem 0.9rem; background: #ea39c1; color: #fff; text-decoration: none;
-            border-radius: 6px; font-size: 0.85rem; font-weight: 600; line-height: 1;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
+            padding: 0.5rem 0.9rem; background: #ea39c1; color: #fff;
+            border: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; line-height: 1;
+            cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
     📊 Statistiques
-  </a>
+  </button>
+
+  <!-- Vue intégrée des statistiques : superposée à la console, en lecture seule.
+       Seule atteignable après connexion (le bouton qui l'ouvre est masqué sinon). -->
+  <div id="stats-overlay" role="dialog" aria-label="Statistiques du site"
+     style="display: none; position: fixed; inset: 0; z-index: 2147483646; background: #0b0b0f;">
+    <div style="position: absolute; top: 0; left: 0; right: 0; height: 48px; z-index: 2;
+                display: flex; align-items: center; justify-content: space-between;
+                padding: 0 14px; background: #141419; border-bottom: 1px solid #2a2a33;">
+      <span style="color: #fff; font-weight: 600; font-size: 0.95rem;">📊 Statistiques du site (lecture seule)</span>
+      <button id="stats-close" type="button"
+        style="border: 1px solid #3a3a44; background: #26262e; color: #fff; border-radius: 6px;
+               padding: 0.35rem 0.75rem; font-size: 0.85rem; cursor: pointer;">
+        ✕ Fermer
+      </button>
+    </div>
+    <iframe id="stats-frame" title="Statistiques Umami" loading="lazy"
+      style="position: absolute; top: 48px; left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - 48px); border: 0;"></iframe>
+  </div>
 
   <!-- Interface Decap CMS -->
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
   <!-- Éditeur visuel maison : enregistre le HTML exact du site -->
   <script src="html-widget.js"></script>
   <script>
-    // Affiche le bouton « Statistiques » seulement lorsqu'un utilisateur est connecté.
+    // Bouton « Statistiques » + vue iframe : visibles uniquement après connexion.
     (function () {
-      var link = document.getElementById('admin-stats-link');
-      if (!link || typeof netlifyIdentity === 'undefined') return;
+      var btn = document.getElementById('admin-stats-btn');
+      var overlay = document.getElementById('stats-overlay');
+      var frame = document.getElementById('stats-frame');
+      var closeBtn = document.getElementById('stats-close');
+      if (!btn || !overlay) return;
 
-      var show = function () { link.style.display = 'block'; };
-      var hide = function () { link.style.display = 'none'; };
+      var SHARE_URL = 'https://cloud.umami.is/share/wf4VztaruqVsIaee';
 
-      // Session déjà ouverte au chargement de la page.
+      // Ouvre le dashboard en plein écran dans la console (chargement paresseux).
+      var openStats = function () {
+        if (frame && !frame.src) frame.src = SHARE_URL;
+        overlay.style.display = 'block';
+        btn.style.display = 'none';
+        if (closeBtn) closeBtn.focus();
+      };
+      var closeStats = function () {
+        overlay.style.display = 'none';
+        try { netlifyIdentity.currentUser() ? (btn.style.display = 'block') : (btn.style.display = 'none'); }
+        catch (e) { btn.style.display = 'none'; }
+      };
+
+      if (btn) btn.addEventListener('click', openStats);
+      if (closeBtn) closeBtn.addEventListener('click', closeStats);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay.style.display === 'block') closeStats();
+      });
+
+      // Le bouton n'est visible que lorsqu'un utilisateur est connecté.
+      var show = function () { if (overlay.style.display !== 'block') btn.style.display = 'block'; };
+      var hide = function () { btn.style.display = 'none'; };
       try { netlifyIdentity.currentUser() ? show() : hide(); } catch (e) { hide(); }
-
-      // Et suit les changements de session.
       try {
         netlifyIdentity.on('init', function (user) { user ? show() : hide(); });
         netlifyIdentity.on('login', function (user) { if (user) show(); });
