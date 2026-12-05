@@ -72,6 +72,16 @@ document.addEventListener('DOMContentLoaded', function() {
     if (twDesc) twDesc.setAttribute('content', meta.description);
   }
 
+  // Mesure d'audience Umami : page vue virtuelle par onglet.
+  // Défensif : si le tracker est absent ou bloqué, on ne fait rien.
+  function trackPageview(tab) {
+    const meta = TAB_META[tab] || TAB_META.accueil;
+    if (typeof window.umami === 'undefined' || typeof window.umami.track !== 'function') return;
+    window.umami.track(function (props) {
+      return { ...props, url: '/' + meta.slug, title: meta.title };
+    });
+  }
+
   // Function to activate a tab
   function activateTab(targetTab, options) {
     const opts = options || {};
@@ -94,6 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     currentTab = targetTab;
     applyMeta(targetTab);
+    trackPageview(targetTab);
 
     // Met à jour l'URL sans provoquer de saut de page.
     if (opts.updateUrl !== false) {
@@ -151,6 +162,15 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       activateTab(tabBtns[newIndex].dataset.tab, { focus: true });
+    });
+  });
+
+  // Suivi des clics sur les liens de contact téléphonique.
+  document.querySelectorAll('a[href^="tel:"]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (typeof window.umami === 'undefined' || typeof window.umami.track !== 'function') return;
+      const slug = (TAB_META[currentTab] || TAB_META.accueil).slug;
+      window.umami.track('contact-telephone', { page: '/' + slug });
     });
   });
 
