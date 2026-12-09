@@ -80,3 +80,14 @@ collections:
         fields:
           - { label: "Titre de l'onglet du navigateur", name: "title", widget: "string" }
           - { label: "Description pour Google", name: "description", widget: "text" }
+
+  - name: "statistiques"
+    label: "Statistiques"
+    label_singular: "Statistique"
+    files:
+      - name: "statistiques"
+        label: "Tableau de bord"
+        file: "content/statistiques.json"
+        fields:
+          - { label: "Titre", name: "title", widget: "string" }
+          - { label: "Contenu", name: "content", widget: "html" }
