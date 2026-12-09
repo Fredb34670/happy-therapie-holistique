@@ -1,4 +1,0 @@
-{
-  "title": "Tableau de bord statistiques",
-  "content": "<h2>Statistiques du site - Tableau de bord Umami</h2>\n<iframe src=\"https://cloud.umami.is/share/wf4VztaruqVsIaee\" \n        width=\"100%\" \n        height=\"800px\" \n        frameborder=\"0\" \n        style=\"border-radius: 8px; border: 1px solid #e0d9f0;\"\n        title=\"Tableau de bord des statistiques UMAMI\">\n</iframe>\n<p style=\"margin-top: 10px; font-size: 0.9rem; color: #666;\">\n  Tableau de bord des visites du site intégré dans l'administration. Les données se mettent à jour en temps réel.\n</p>"
-}

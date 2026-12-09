@@ -6,7 +6,6 @@
   <title>Administration - La Source Mosaïque</title>
   <!-- Script Netlify Identity pour l'authentification -->
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="47e4724f-f7ce-4109-bf62-3f9b5a4ce6ae"></script>
   <style>
     /* Rendu lisible à l'intérieur de l'éditeur visuel */
     .html-widget-editor h2,
@@ -25,5 +24,172 @@
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
   <!-- Éditeur visuel maison : enregistre le HTML exact du site -->
   <script src="html-widget.js"></script>
+  <script>
+    // Ajoute une entrée « Statistiques » au menu de gauche (après connexion) et affiche
+    // le dashboard Umami (lecture seule) dans la zone de contenu, à droite du menu.
+    (function () {
+      var SHARE_URL = 'https://cloud.umami.is/share/wf4VztaruqVsIaee';
+      var ITEM_TESTID = 'stats-umami';
+      var injected = null;
+      var panel = null;
+
+      function isLoggedIn() {
+        try { return !!(typeof netlifyIdentity !== 'undefined' && netlifyIdentity.currentUser()); }
+        catch (e) { return false; }
+      }
+
+      function sidebarUL() {
+        var ul = document.querySelector('ul[class*=SidebarNavList]');
+        if (!ul) {
+          var aside = document.querySelector('aside[class*=SidebarContainer]') || document.querySelector('aside');
+          if (aside) ul = aside.querySelector('ul');
+        }
+        return ul;
+      }
+
+      function chartSVG() {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="20"></line><rect x="6" y="12" width="3" height="8" rx="0.5"></rect><rect x="10.5" y="8" width="3" height="12" rx="0.5"></rect><rect x="15" y="14" width="3" height="6" rx="0.5"></rect></svg>';
+      }
+
+      function getOrCreatePanel() {
+        if (panel && panel.isConnected) return panel;
+        var el = document.createElement('div');
+        el.id = 'stats-content-panel';
+        el.setAttribute('aria-label', 'Statistiques du site');
+        el.style.cssText = 'display:none; position:fixed; z-index:2147483645; background:#0b0b0f; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,0.06);';
+        el.innerHTML = '<iframe src="' + SHARE_URL + '" title="Statistiques Umami" style="width:100%;height:100%;border:0;display:block;"></iframe>';
+        document.body.appendChild(el);
+        panel = el;
+        return el;
+      }
+
+      function positionPanel() {
+        if (!panel) return;
+        var aside = document.querySelector('aside[class*=SidebarContainer]') || document.querySelector('aside');
+        var top = aside ? Math.round(aside.getBoundingClientRect().top) : 64;
+        var left = aside ? Math.round(aside.getBoundingClientRect().right) : 264;
+        if (top < 10) top = 64;
+        if (left < 10) left = 264;
+        panel.style.top = top + 'px';
+        panel.style.left = left + 'px';
+        panel.style.right = '0px';
+        panel.style.bottom = '0px';
+        panel.style.width = (window.innerWidth - left) + 'px';
+        panel.style.height = (window.innerHeight - top) + 'px';
+      }
+
+      function inject() {
+        if (injected && injected.isConnected) return;
+        var ul = sidebarUL();
+        if (!ul) return;
+        var template = ul.querySelector('li');
+        if (!template) return;
+        var li = template.cloneNode(true);
+        var a = li.querySelector('a') || li;
+
+        var textNode = Array.prototype.find.call(a.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+        if (textNode) { textNode.textContent = ' Statistiques'; } else { a.appendChild(document.createTextNode('Statistiques')); }
+        var icon = a.querySelector('span[class*=IconWrapper], span');
+        if (icon) { icon.innerHTML = chartSVG(); }
+
+        a.removeAttribute('href');
+        a.removeAttribute('aria-current');
+        a.setAttribute('data-testid', ITEM_TESTID);
+        a.setAttribute('tabindex', '0');
+        Array.prototype.slice.call(a.classList).forEach(function (c) { if (c.indexOf('sidebar') === 0) a.classList.remove(c); });
+
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          showStatsView();
+        });
+        a.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showStatsView(); }
+        });
+
+        ul.appendChild(li);
+        injected = a;
+      }
+
+      function removeInjected() {
+        if (injected && injected.isConnected) { var li = injected.closest('li'); if (li) li.remove(); injected = null; }
+        if (panel) { panel.remove(); panel = null; }
+      }
+
+      function showStatsView() {
+        if (!isLoggedIn()) return;
+        getOrCreatePanel();
+        positionPanel();
+        panel.style.display = 'block';
+        setTimeout(positionPanel, 60);
+        setTimeout(positionPanel, 300);
+        setActiveItem(true);
+      }
+
+      function hideStatsView() {
+        if (panel) panel.style.display = 'none';
+        setActiveItem(false);
+      }
+
+      function setActiveItem(on) {
+        var ul = sidebarUL();
+        if (!ul) return;
+        Array.prototype.forEach.call(ul.querySelectorAll('a'), function (a) {
+          var isStats = (a.getAttribute('data-testid') === ITEM_TESTID);
+          if (isStats) {
+            if (on) { a.classList.add('sidebar-active'); a.setAttribute('aria-current', 'page'); }
+            else { a.classList.remove('sidebar-active'); a.removeAttribute('aria-current'); }
+          } else {
+            a.classList.remove('sidebar-active');
+            a.removeAttribute('aria-current');
+            if (on) a.style.color = '#888';
+            else a.style.color = '';
+          }
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (!a) return;
+        var testId = a.getAttribute('data-testid');
+        if (testId && testId !== ITEM_TESTID) hideStatsView();
+      }, true);
+
+      window.addEventListener('hashchange', function () {
+        var h = window.location.hash || '';
+        if (h.indexOf('/collections/') === 0 && h.indexOf(ITEM_TESTID) === -1) hideStatsView();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && panel && panel.style.display === 'block') hideStatsView();
+      });
+      window.addEventListener('resize', function () {
+        if (panel && panel.style.display === 'block') positionPanel();
+      });
+
+      var mo = new MutationObserver(function () {
+        if (!isLoggedIn()) return;
+        if (!injected || !injected.isConnected) inject();
+      });
+      var observing = false;
+      function startObserve() {
+        if (observing) return;
+        mo.observe(document.getElementById('nc-root') || document.body, { childList: true, subtree: true });
+        observing = true;
+      }
+
+      function sync() {
+        if (isLoggedIn()) { inject(); startObserve(); }
+        else { removeInjected(); hideStatsView(); }
+      }
+
+      sync();
+      try {
+        netlifyIdentity.on('init', function () { sync(); });
+        netlifyIdentity.on('login', function () { sync(); });
+        netlifyIdentity.on('logout', function () { sync(); });
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
