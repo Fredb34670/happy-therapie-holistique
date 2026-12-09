@@ -159,7 +159,7 @@
       wrap.className = 'approche-image';
       var img = document.createElement('img');
       img.src = imgSrc(data.hero_image);
-      img.alt = 'Happy-Thérapie-Holistique';
+      img.alt = 'La Source Mosaïque';
       img.loading = 'lazy';
       wrap.appendChild(img);
       panel.appendChild(wrap);

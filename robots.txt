@@ -5,4 +5,4 @@ Disallow: /membres/
 Disallow: /docs/
 Disallow: /DESIGN.md
 
-Sitemap: https://happy-therapie-holistique.netlify.app/sitemap.xml
+Sitemap: https://la-source-mosaique.netlify.app/sitemap.xml

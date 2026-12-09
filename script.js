@@ -4,19 +4,19 @@ document.addEventListener('DOMContentLoaded', function() {
   const canonical = document.getElementById('canonical-url');
   const descMeta = document.querySelector('meta[name="description"]');
 
-  const SITE_URL = 'https://happy-therapie-holistique.netlify.app/';
+  const SITE_URL = 'https://la-source-mosaique.netlify.app/';
 
   // Chaque onglet possède une URL propre (slug) et ses propres métadonnées.
   // Le slug sert de lien partageable : https://…/#bio-therapeute
   const TAB_META = {
     accueil: {
       slug: 'accueil',
-      title: 'Happy-thérapie-holistique - Pierrette Tréguier, thérapeute à Castelnau-le-Lez',
-      description: "Happy-thérapie-holistique avec Pierrette Tréguier : thérapie brève MOSAIC, hypnose ericksonienne et coaching holistique à Castelnau-le-Lez et en visio."
+      title: 'La Source Mosaïque - Pierrette Tréguier, thérapeute à Castelnau-le-Lez',
+      description: "La Source Mosaïque avec Pierrette Tréguier : thérapie brève MOSAIC, hypnose ericksonienne et coaching holistique à Castelnau-le-Lez et en visio."
     },
     pourqui: {
       slug: 'pour-qui',
-      title: 'Pour qui ? Stress, anxiété, confiance en soi - Happy-Thérapie-Holistique',
+      title: 'Pour qui ? Stress, anxiété, confiance en soi - La Source Mosaïque',
       description: "Mon accompagnement s'adresse aux personnes confrontées au stress, à l'anxiété, aux émotions envahissantes, à la faible estime de soi ou aux blessures traumatiques."
     },
     deroulement: {
@@ -31,17 +31,17 @@ document.addEventListener('DOMContentLoaded', function() {
     },
     tarifs: {
       slug: 'tarifs',
-      title: 'Tarifs des séances de thérapie brève - Happy-Thérapie-Holistique',
+      title: 'Tarifs des séances de thérapie brève - La Source Mosaïque',
       description: "Séance de découverte à 25€, séances à 50€, tarif jeune à 30€. Séances en présentiel à Castelnau-le-Lez ou en visio."
     },
     activites: {
       slug: 'actualites',
-      title: 'Actualités et ateliers - Happy-Thérapie-Holistique',
-      description: "Ateliers, événements et actualités du cabinet Happy-Thérapie-Holistique à Castelnau-le-Lez."
+      title: 'Actualités et ateliers - La Source Mosaïque',
+      description: "Ateliers, événements et actualités du cabinet La Source Mosaïque à Castelnau-le-Lez."
     },
     contact: {
       slug: 'contact',
-      title: 'Contact et prise de rendez-vous - Happy-Thérapie-Holistique',
+      title: 'Contact et prise de rendez-vous - La Source Mosaïque',
       description: "Prendre rendez-vous au 06 85 45 21 62. Séances en présentiel à Castelnau-le-Lez (tram Aube Rouge, ligne 2) ou en visio."
     }
   };
