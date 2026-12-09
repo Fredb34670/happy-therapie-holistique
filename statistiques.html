@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-  <!-- Open Graph (partage réseaux sociaux, messageries, e-mail) -->
+  <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="La Source Mosaïque">
   <meta property="og:locale" content="fr_FR">
@@ -23,126 +23,39 @@
   <meta property="og:url" content="https://la-source-mosaique.netlify.app/statistiques.html">
   <meta property="og:image" content="https://la-source-mosaique.netlify.app/images/la-source-mosaique-lotus-serenite.jpeg">
 
-  <!-- Twitter / X -->
+  <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Statistiques - La Source Mosaïque">
   <meta name="twitter:description" content="Tableau de bord des visites et consultations.">
   <meta name="twitter:image" content="https://la-source-mosaique.netlify.app/images/la-source-mosaique-lotus-serenite.jpeg">
 
-  <link rel="stylesheet" href="style.css">
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="47e4724f-f7ce-4109-bf62-3f9b5a4ce6ae"></script>
   <style>
-    .umami-widget {
-      background: #f8f4fb;
-      border: 1px solid #e0d9f0;
-      border-radius: 8px;
-      padding: 20px;
-      margin: 20px 0;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
+    .umami-iframe { width: 100%; height: 100vh; border: none; display: block; }
+    .header {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 60px; background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; z-index: 100;
     }
-    .umami-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-      margin: 20px 0;
+    .header h1 { font-size: 1.125rem; color: #1e293b; font-weight: 600; }
+    .header a {
+      color: #7a2a8c; text-decoration: none; font-size: 0.875rem;
+      border: 1px solid #7a2a8c; padding: 6px 12px; border-radius: 4px;
     }
-    .stat-card {
-      background: white;
-      border: 1px solid #e0d9f0;
-      border-radius: 8px;
-      padding: 15px;
-      text-align: center;
-    }
-    .stat-value {
-      font-size: 2rem;
-      font-weight: bold;
-      color: #7a2a8c;
-    }
-    .stat-label {
-      font-size: 0.9rem;
-      color: #666;
-      margin-top: 5px;
-    }
-    .umami-iframe {
-      width: 100%;
-      height: 500px;
-      border: 1px solid #e0d9f0;
-      border-radius: 8px;
-      background: white;
-    }
+    .header a:hover { background: #f5f3fa; }
   </style>
 </head>
 <body>
-  <!-- H1 SEO invisible pour les moteurs de recherche -->
-  <h1 class="sr-only">Statistiques - La Source Mosaïque - Tableau de bord des visites - Castelnau-le-Lez (34)</h1>
-
-  <div class="binder">
-    <figure class="binder-cover">
-      <a class="binder-cover-link" href="images/la-source-mosaique-lotus-serenite.jpeg" target="_blank" rel="noopener" aria-label="Ouvrir l'image en grand">
-        <img src="images/la-source-mosaique-lotus-serenite.jpeg"
-             alt="Logo La Source Mosaïque à Castelnau-le-Lez : lotus, sérénité, bien-être et joie de vivre" loading="lazy" width="2132" height="737">
-      </a>
-    </figure>
-
-    <main class="binder-content" role="main">
-      <a class="back-link" href="index.html">&larr; Retour à l'accueil</a>
-
-      <h2>Statistiques du site</h2>
-
-      <div class="umami-widget">
-        <h3>Tableau de bord des visites</h3>
-        <p>Accès aux statistiques en temps réel et aux rapports d'activité.</p>
-        
-        <!-- Conteneur pour les widgets UMAMI -->
-        <div id="umami-widgets" class="umami-stats">
-          <div class="stat-card">
-            <div class="stat-value" id="umami-visits">-</div>
-            <div class="stat-label">Total visites</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="umami-pageviews">-</div>
-            <div class="stat-label">Pages vues</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="umami-referrers">-</div>
-            <div class="stat-label">Sources</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Options d'affichage UMAMI -->
-      <div style="margin-top: 20px;">
-        <h3>Accès aux statistiques</h3>
-        <p>Les statistiques sont consultables via l'interface UMAMI intégrée ci-dessous :</p>
-        <iframe src="https://cloud.umami.is/share/wf4VztaruqVsIaee" 
-                width="100%" 
-                height="600px" 
-                frameborder="0" 
-                style="border-radius: 8px; border: 1px solid #e0d9f0;"
-                title="Tableau de bord des statistiques UMAMI">
-        </iframe>
-        <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
-          Le tableau de bord s'ouvre ci-dessus. Pour une vue complète, <a href="https://cloud.umami.is/share/wf4VztaruqVsIaee" target="_blank">cliquez ici</a>.
-        </p>
-      </div>
-    </main>
+  <div class="header">
+    <h1>Statistiques du site - Tableau de bord Umami</h1>
+    <a href="index.html">← Retour à l'accueil</a>
   </div>
-
-  <!-- Pied de footer avec mentions légales -->
-  <footer class="site-footer">
-    <div class="footer-content">
-      <p>&copy; 2026 Frédéric Baranès - Tous droits réservés</p>
-      <p>Hébergeur : Netlify • <a href="conditions-generales.html">Conditions Générales</a></p>
-      <p>Thérapeute holistique à Castelnau-le-Lez (34) • <a href="copyright.html">Mentions Légales</a></p>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
-  <script src="content.js"></script>
-  <script>
-    // Script statistiques UMAMI
-    document.addEventListener('DOMContentLoaded', function() {
-      console.log('Page statistiques chargée - Tableau de bord UMAMI intégré');
-    });
-  </script>
+  <iframe src="https://cloud.umami.is/share/wf4VztaruqVsIaee"
+          class="umami-iframe"
+          title="Tableau de bord des statistiques UMAMI">
+  </iframe>
 </body>
 </html>
