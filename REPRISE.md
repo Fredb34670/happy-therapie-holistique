@@ -3,40 +3,45 @@
 > Document de suivi destiné à reprendre le travail dans une session ultérieure,
 > sans reconstituer l'historique de la conversation. À relire en premier.
 
-**Date de mise à jour : 30 novembre 2026** (fin de session)
+**Date de mise à jour : 9 décembre 2026** (session : renommage + stats + indexation)
+
+> ⚠️ **Le document ci-dessous (sauf §12) date du 30/11/2026** et est partiellement
+> dépassé : le site a depuis été **renommé « La Source Mosaïque »** (domaine
+> `la-source-mosaique.netlify.app`), le tracker **Umami** a été installé puis restauré
+> dans l'admin, et les **vérifications SEO d'indexation** ont été faites.
+> Reprenez en priorité la section **§12 (état au 09/12/2026)**.
 
 ---
 
 ## 1. Objectif du projet
 
-Site vitrine statique du cabinet **« Happy-Thérapie-Holistique »** :
+Site vitrine statique du cabinet **« Happy-Thérapie-Holistique »** (renommé **« La Source Mosaïque »** au 09/12) :
 - Thérapies brèves (MOSAIC), hypnose ericksonienne, coaching holistique, animées par **Pierrette Tréguier** (Castelnau-le-Lez 34 + visio).
 - **Créateur et gestionnaire du site** : **Frédéric Baranès** (Baillargues 34, 06 41 67 55 34) — mention légales et copyright à son nom.
-- Hébergé sur **Netlify** : https://happy-therapie-holistique.netlify.app (déploiement automatique au push de `main`).
+- Hébergé sur **Netlify** : **`https://la-source-mosaique.netlify.app`** (déploiement automatique au push de `main`).
 - Dépôt GitHub : `https://github.com/Fredb34670/happy-therapie-holistique.git` (branche `main`).
 
 ## 2. Architecture du site (à connaître avant de toucher à quoi que ce soit)
 
 | Élément | Rôle |
 |---|---|
-| `index.html` | Page principale : structure « classeur » (cover logo + **7 onglets** + panneaux) + **pied de page** (©, hébergeur, liens CGU/Mentions). Charge `script.js` puis `content.js`. |
+| `index.html` | Page principale : structure « classeur » (cover logo + **7 onglets** + panneaux) + **pied de page** (©, hébergeur, liens CGU/Mentions). Charge `script.js` puis `content.js`. Tracker Umami dans le `<head>`. |
 | `script.js` | Système d'onglets (7 onglets connus uniquement : accueil, pourqui, deroulement, approche, tarifs, activites, contact). Gère slugs/URL, méta, ARIA. **Tout panneau `.binder-panel` sans classe `active` est masqué (display:none).** |
 | `content.js` | Charge `content/*.json` (source de vérité du CMS Decap) et **remplace le contenu des panneaux**. En cas d'erreur de fetch, le HTML d'origine est conservé. `imgSrc()` : les chemins commençant par `images/` sont passés tels quels (relatifs), les chemins absolus `/...` passent en absolu. |
-| `content/*.json` | Contenu des sections (accueil, pourqui, deroulement, approch​e, tarifs, activites, contact, meta). **Chemins d'images en relatif (`images/...`) — jamais `/images/...` (cassait le test local).** |
+| `content/*.json` | Contenu des sections (accueil, pourqui, deroulement, approche, tarifs, activites, contact, meta). **Chemins d'images en relatif (`images/...`) — jamais `/images/...` (cassait le test local).** |
 | `style.css` | Thème pastel/violet, classeur, footer (`.site-footer`), lien retour (`.back-link`). |
 | `conditions-generales.html` | Page **statique** des CGU (pas d'onglets, pas de script.js/content.js, lien retour, footer commun). |
 | `copyright.html` | Page **statique** des mentions légales / copyright (id. structure). |
-| `admin/` | CMS Decap (édition du contenu JSON). **Les 2 pages légales ne sont PAS gérées par le CMS** (HTML statiques). |
+| `admin/` | CMS Decap (édition du contenu JSON) + **vue « Statistiques » Umami** (entrée injectée dans le menu de gauche, iframe plein écran — code dans `admin/index.html`). **Les 2 pages légales ne sont PAS gérées par le CMS** (HTML statiques). |
 | `membres/` | Espace membre (en construction). |
 | `sitemap.xml` | Accueil + 2 pages légales. |
-| `images/` | 4 images en service : `happy-therapie-holistique-lotus-serenite.webp/.jpg` (logo/OG), `pierrette-treguier-therapeute-castelnau-le-lez.webp` (accueil), `harmonie-holistique-corps-esprit-ame.webp` (onglet « Mon approche »). |
+| `images/` | Images en service au 09/12 : `la-source-mosaique-lotus-serenite.jpeg` (logo/OG), `pierrette-treguier-therapeute-castelnau-le-lez.webp` (accueil), `la-source-mosaique.jpeg` (onglet « Mon approche »). |
 
 ## 3. État actuel du projet
 
-- **Tout est terminé et publié** pour les objectifs de cette session (pages légales, footer, images, onglets centrés).
-- Les 4 emplacements sont alignés au même commit **`2729a1f`** (voir §8).
-- Le site en ligne reflète l'état final.
-- Aucune tâche bloquante restante, sauf les prochaines étapes (§9) : réindexation Google, calendrier de RDV, branche à traiter.
+- Le site est **renommé « La Source Mosaïque »**, tracker **Umami** installé et visible dans l'admin, et les **vérifications SEO d'indexation sont faites** (le code ne bloque rien — voir §12.3).
+- Le dépôt `main` (Netlify) est à jour ; le dossier principal `F:` reste à réaligner s'il a été modifié à la main.
+- Aucune tâche technique bloquante. Seule action restante côté indexation : la **soumission Google Search Console** (§10.1).
 
 ## 4. Travaux réalisés pendant cette session (30/11/2026)
 
@@ -46,7 +51,7 @@ Site vitrine statique du cabinet **« Happy-Thérapie-Holistique »** :
 4. **`sitemap.xml`** : ajout des 2 nouvelles URLs (priority 0.3, yearly).
 5. **Correctif chemins d'images** : `content/accueil.json`, `deroulement.json`, `approche.json` avaient des chemins **absolus** `/images/...` (image d'accueil invisible en local, seule l'alt s'affichait) → convertis en relatifs `images/...` (fonctionne local ET Netlify).
 6. **Restauration + nettoyage des images** : 3 images avaient disparu du worktree (nettoyage fait côté dossier `F:`) → restaurées par `git restore images/`, puis les 3 suppressions validées et commitées (2 n'étaient plus référencées, `serenite-bien-etre` non référencée nulle part).
-7. **Image de l'onglet « Mon approche et parcours »** : l'image affichée est désormais `images/harmonie-holistique-corps-esprit-ame.webp` (choix de l'utilisateur, identique au fichier de `F:`) via `hero_image` dans `content/approche.json`.
+7. **Image de l'onglet « Mon approche et parcours »** : l'image affichée est désormais `images/harmonie-holistique-corps-esprit-ame.webp` (choix de l'utilisateur, identique au fichier de `F:`) via `hero_image` dans `content/approche.json`. *(Supplanté au 09/12 par `la-source-mosaique.jpeg`, voir §12.1.)*
 8. **Mentions légales au bon nom** : créateur/gestionnaire du site = **Frédéric Baranès** (éditeur §1, propriété intellectuelle, responsable RGPD, ©, H1 SEO, footers, intro CGU, §8/§9 CGU). Les prestations de thérapie restent attribuées à Pierrette Tréguier.
 9. **Centrage de la rangée d'onglets** : `.binder-tabs { justify-content: center; }` (validé par l'utilisateur).
 10. **Synchronisation du dossier principal `F:`** : `git pull` (fast-forward) → identique au repo.
@@ -73,6 +78,7 @@ Site vitrine statique du cabinet **« Happy-Thérapie-Holistique »** :
 | 3 images supprimées du dossier `images/` pendant la session | Nettoyage fait côté `F:` (replicé dans le worktree) | `git restore images/` pour tester, puis suppressions commitées (non référencées) |
 | Éditions manuelles de l'utilisateur (éditéur §1 de copyright.html) | Fait en direct dans le fichier | Pris en compte lors des commits ; orthographe normalisée ensuite |
 | Sortie shell française illisible (console PowerShell) | Encodage | Redirection des listes vers fichiers temporaires `Out-File` puis lecture |
+| **Vue « Statistiques » Umami disparue de l'admin (09/12)** | Un `git push --force` a écrasé les commits Umami de l'utilisateur, remplacés par une fausse collection Decap | Restauration du code depuis l'ancien commit `6242c02` (commit `85de139`) ; iframe noire ensuite identifiée comme un **bloqueur pub** |
 
 ## 7. Tests réalisés et résultats
 
@@ -92,50 +98,44 @@ Site vitrine statique du cabinet **« Happy-Thérapie-Holistique »** :
 ## 8. État Git et branches
 
 ```
-Worktree (cette session)  : HEAD détaché à 2729a1f = origin/main — arborescence propre
-Dossier principal F:       : branche main à 2729a1f — arborescence propre
-GitHub main = Netlify      : 2729a1f
+Worktree (cette session)  : HEAD détaché — arborescence propre
+Dossier principal F:       : à réaligner (git pull) si modifié à la main
+GitHub main = Netlify      : voir §12 (commits du 09/12)
 ```
 
-Historique des commits de la session (depuis `c501f2c`) :
+Branches locales : `main` (checkout ailleurs que dans ce worktree — d'oici le **HEAD détaché** ici ; le push se fait avec `git push origin HEAD:main`) et `admin-modif-text` (ancienne, à vérifier si toujours utile, sinon supprimer).
 
-```
-2729a1f  Nettoyage : suppression de l'image serenite-bien-etre-joie-de-vivre.webp (non referencee)
-0690b7c  UI: centrer la rangée des onglets du classeur
-51ce3e7  Ajout pages légales (CGU + mentions légales), pied de page et corrections
-c501f2c  (base) SEO: balise de verification Google Search Console
-```
-
-Branches locales : `main` (checkout ailleurs que dans ce worktree — d'oici le **HEAD détaché** ici ; le push se fait avec `git push origin HEAD:main`) et `admin-modif-text` (ancienne, pointant sur `d4fc4a7` « Version initiale » — **à vérifier si toujours utile, sinon supprimer**).
+> Note du 09/12 : l'historique complet a été déplacé par les commits de renommage/stats ;
+> se fier à `git log --oneline` plutôt qu'aux hashes de cette section.
 
 ## 9. Travaux non commités
 
-- **Aucun** dans le dépôt (worktree et `F:` propres, `git status` vide).
-- Le présent fichier `REPRISE.md` est **non suivi** (non commité) — volontaire : c'est un document de travail. Le committer si l'on veut qu'il voyage avec le dépôt (`git add REPRISE.md`).
+- **Aucun** dans le dépôt (worktree propre, `git status` vide au 09/12).
+- Le présent fichier `REPRISE.md` **est suivi** dans le dépôt (committer pour le faire voyager).
 
 ## 10. Prochaines étapes (ordre logique)
 
-1. **Google Search Console** (à faire par l'utilisateur, ~2 min) : soumettre `sitemap.xml` (Sitemaps) + demander l'indexation de `copyright.html` et `conditions-generales.html` (Inspection d'URL). *Était signalé en fin de session ; à confirmer s'il est fait.*
+1. **Google Search Console** (SEULE action restante côté indexation — à faire par l'utilisateur) : le code a été vérifié (voir §12.3) et **ne bloque rien** (`index, follow`, `Allow: /`, site public non protégé). Il ne reste donc **que** la soumission `sitemap.xml` (Sitemaps) + demande d'indexation de l'URL de base (Inspection d'URL).
 2. **Branche `admin-modif-text`** : inspecter (`git log admin-modif-text`), fusionner si elle contient du travail utile, sinon supprimer (`git branch -D admin-modif-text`).
-3. **Calendrier de prise de rendez-vous** : `index.html` porte un commentaire `<!-- Emplacement du calendrier de prise de rendez-vous en ligne (à intégrer ultérieurement) -->` dans le panneau Contact (l. ~271). C'est la grosse brique restante du site.
-4. **CMS (Decap `admin/`)** : les pages légales sont statiques. Si l'utilisateur veut les éditer via l'interface CMS, il faudra les brancher (n'est pas fait).
+3. **Calendrier de prise de rendez-vous** : `index.html` porte un commentaire `<!-- Emplacement du calendrier de prise de rendez-vous en ligne (à intégrer ultérieurement) -->` dans le panneau Contact. C'est la grosse brique restante du site.
+4. **CMS (Decap `admin/`)** : les pages légales sont statiques. Si l'utilisateur veut les éditer via l'interface CMS, il faudra les brancher (n'est pas fait). **Ne pas confondre avec la vue « Statistiques » Umami (lecture seule, gérée par `admin/index.html`, pas par le CMS).**
 5. **À resituer au besoin** : rien d'autre n'est planifié dans ce projet à ce jour.
 
 ## 11. Reprendre le travail — consigne type pour l'agent ou l'utilisateur
 
 ```
-Projet : Happy-Thérapie-Holistique (site statique Netlify).
-LIRE EN PREMIER : REPRISE.md à la racine du dépôt.
+Projet : La Source Mosaïque (ex Happy-Thérapie-Holistique) — site statique Netlify.
+LIRE EN PREMIER : REPRISE.md à la racine du dépôt (prioriser §12).
 Worktree opencode : C:\Users\Fred\.local\share\opencode\worktree\529a18\quick-meadow
 Dossier principal (source de vérité utilisateur) : F:\Dev\Projets\En_cours\happy-therapie-holistique
-Repo : https://github.com/Fredb34670/happy-therapie-holistique.git (main) — Netlify auto-déplie main.
+Repo : https://github.com/Fredb34670/happy-therapie-holistique.git (main) — Netlify auto-déplie main
+       sur https://la-source-mosaique.netlify.app
 
 À la reprise, vérifier :
-  git fetch origin && git log --oneline -3      (attendre : 2729a1f ou plus récent)
+  git fetch origin && git log --oneline -5      (prendre l'historique ACTUEL, cf. §12)
   git status                                     (doit être propre)
 Si le worktree a bougé/ré-initialisé : se resynchroniser depuis origin/main
-(comme fait le 30/11 : git reset --hard origin/main APRÈS avoir récupuré les
-fichiers non commités s'il y en a).
+APRÈS avoir récupéré les fichiers non commités s'il y en a.
 
 Règles du projet (ne pas casser) :
   - Chemins d'images JSON : relatifs "images/..." uniquement.
@@ -144,4 +144,52 @@ Règles du projet (ne pas casser) :
   - Après chaque modification publiée : commit + "git push origin HEAD:main",
     puis vérifier la prod en fetchant les URLs Netlify.
   - Garder F: et le worktree alignés (git pull / push des deux côtés).
+  - ⚠️ NE JAMAIS faire de "git push --force" sur main sans avoir d'abord fait
+    "git fetch origin" et vérifié que l'historique distant (souvent les commits du
+    CMS "Update Page …") n'a pas avancé au-delà de la base locale. C'est ce
+    force-push qui a fait disparaître la vue Umami au 09/12.
 ```
+
+## 12. État au 09/12/2026 (renommage + stats + indexation)
+
+### 12.1 Renommage « La Source Mosaïque »
+- Le site a été renommé **« La Source Mosaïque »** (ex « Happy-Thérapie-Holistique »).
+- Nouvel URL : **`https://la-source-mosaique.netlify.app`** (le dépôt GitHub garde le nom
+  `happy-therapie-holistique` ; seul le domaine Netlify a changé).
+- Remplacement global : `happy-therapie-holistique` → `la-source-mosaique` dans les
+  URLs, méta, titres, og/twitter, JSON-LD, `sitemap.xml`, `robots.txt`, `admin/config.yml`.
+- Images : `la-source-mosaique-lotus-serenite.jpeg` (logo/OG) + `la-source-mosaique.jpeg`
+  (onglet « Mon approche »). Les anciennes `happy-therapie-holistique-lotus-serenite.*` supprimées.
+
+### 12.2 Statistiques Umami (admin)
+- Tracker installé sur toutes les pages HTML + `admin/` :
+  `<script defer src="https://cloud.umami.is/script.js" data-website-id="47e4724f-f7ce-4109-bf62-3f9b5a4ce6ae"></script>`
+- Le **dashboard Umami s'affiche dans l'admin** : entrée « Statistiques » injectée dans
+  le menu de gauche + iframe plein écran (code dans `admin/index.html`).
+- Lien de partage embed : `https://cloud.umami.is/share/wf4VztaruqVsIaee`
+  (en-têtes `frame-ancestors *` → l'iframe est autorisée, le navigateur ne bloque PAS le framing).
+- **⚠️ Incident à retenir :** un `git push --force` a écrasé les commits Umami de
+  l'utilisateur ; le code a été **restauré depuis l'ancien commit `6242c02`**
+  (commit de restauration : `85de139`). Toujours préférer un push simple sans `--force`.
+- **Si l'iframe apparaît NOIRE dans l'admin** : c'est un **bloqueur de publicité** qui
+  empêche `cloud.umami.is` de se charger. Solution : désactiver l'adblock sur le site
+  de l'admin (pas un bug du code).
+
+### 12.3 Vérification SEO / indexation (FAITE le 09/12/2026 — le code ne bloque rien)
+Vérifié **en local ET en production** (`https://la-source-mosaique.netlify.app`) :
+- ✅ **Pas de `<meta name="robots" content="noindex">`** : les 3 pages
+  (`index.html`, `copyright.html`, `conditions-generales.html`) ont bien
+  `<meta name="robots" content="index, follow">`.
+- ✅ **`robots.txt`** autorise le public :
+  ```
+  User-agent: *
+  Allow: /
+  Disallow: /admin/  (/membres/, /docs/, /DESIGN.md — internes uniquement)
+  Sitemap: https://la-source-mosaique.netlify.app/sitemap.xml
+  ```
+  **Aucune** `Disallow: /` bloquant le site public.
+- ✅ **Site public** : pas protégé par mot de passe, pas en déploiement brouillon
+  (la page racine se charge normalement, sans challenge d'authentification).
+- **Conclusion** : le code ne bloque pas l'indexation. Si Google n'indexe pas encore,
+  la SEULE action restante est la **soumission Google Search Console** (§10.1) :
+  soumettre `sitemap.xml` + demander l'indexation de l'URL de base.
